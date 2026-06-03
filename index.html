@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>量表開發的統計學 · 看這一頁就懂｜以 EAQUAL-15 為例</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@300;400;500;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F0E9; --paper2:#EBE6DB; --card:#FFFFFF; --ink:#1B2A30; --ink2:#3C4D54;
+  --soft:#697B82; --line:#E2DCCF; --hair:#EEE9DE;
+  --sc:#37659B;  --sc-bg:#EAF1F8;
+  --ca:#C2761E;  --ca-bg:#FBF1E2;
+  --ec:#2F8E72;  --ec-bg:#E6F4EE;
+  --primary:#0F5A52; --primary2:#0B423C;
+  --alert:#C0492B; --alert-bg:#FBEDE8;
+  --gold:#C2761E;
+  --serif:"Noto Serif TC",Georgia,serif;
+  --sans:"Noto Sans TC",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans); color:var(--ink); line-height:1.75;
+  background:
+    radial-gradient(circle at 12% 8%, #FBF9F4 0, transparent 55%),
+    radial-gradient(circle at 88% 0%, #EEF3F0 0, transparent 45%),
+    var(--paper);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:700;line-height:1.3;color:var(--ink)}
+.mono{font-family:var(--mono)}
+.tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+
+/* ---------- top nav ---------- */
+nav{position:sticky;top:0;z-index:50;background:rgba(243,240,233,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:6px;height:54px;overflow-x:auto;scrollbar-width:none}
+nav .wrap::-webkit-scrollbar{display:none}
+nav .brand{font-family:var(--serif);font-weight:900;color:var(--primary);white-space:nowrap;margin-right:8px;font-size:.98rem}
+nav a{font-size:.83rem;color:var(--ink2);text-decoration:none;padding:6px 10px;border-radius:8px;white-space:nowrap;transition:.18s}
+nav a:hover{background:var(--paper2);color:var(--ink)}
+nav a.on{background:var(--primary);color:#fff}
+
+/* ---------- hero ---------- */
+header{padding:64px 0 34px;position:relative;overflow:hidden}
+header::before{content:"σ";position:absolute;right:-30px;top:-40px;font-family:var(--serif);font-size:360px;color:#000;opacity:.03;line-height:1;pointer-events:none}
+.kick{display:inline-flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:6px 14px;font-size:.78rem;color:var(--ink2);box-shadow:0 2px 10px rgba(27,42,48,.05)}
+.kick b{color:var(--primary)}
+header h1{font-size:clamp(2rem,5.2vw,3.4rem);font-weight:900;margin:20px 0 14px;letter-spacing:-.01em}
+header h1 .hl{color:var(--primary)}
+header .lead{font-size:1.12rem;color:var(--ink2);max-width:720px}
+header .lead b{color:var(--ink);font-weight:700}
+.sentence{margin-top:26px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--primary);border-radius:12px;padding:18px 22px;box-shadow:0 6px 24px rgba(27,42,48,.06);font-size:1.02rem}
+.sentence .step{display:inline-block;font-weight:700;color:var(--primary)}
+.sentence .arr{color:var(--soft);margin:0 8px;font-family:var(--mono)}
+
+/* ---------- EAQUAL legend ---------- */
+.legend{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+.legend .lg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;border-top:4px solid}
+.legend .lg.sc{border-top-color:var(--sc)} .legend .lg.ca{border-top-color:var(--ca)} .legend .lg.ec{border-top-color:var(--ec)}
+.legend .code{font-family:var(--mono);font-weight:600;font-size:.9rem}
+.legend .lg.sc .code{color:var(--sc)} .legend .lg.ca .code{color:var(--ca)} .legend .lg.ec .code{color:var(--ec)}
+.legend h4{font-size:1rem;margin:4px 0 2px}
+.legend p{font-size:.85rem;color:var(--soft)}
+.legend .n{font-family:var(--mono);font-size:.8rem;color:var(--ink2);background:var(--paper2);border-radius:6px;padding:1px 7px;display:inline-block;margin-top:7px}
+
+/* ---------- section ---------- */
+section{padding:46px 0;border-top:1px solid var(--hair)}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sec-no{font-family:var(--mono);font-size:.85rem;color:#fff;background:var(--primary);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;transform:translateY(4px)}
+.sec-head h2{font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:900}
+.sec-sub{color:var(--ink2);font-size:1.02rem;margin:6px 0 26px;max-width:760px}
+
+/* ---------- generic card ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px;box-shadow:0 6px 22px rgba(27,42,48,.05)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.term{font-family:var(--mono);font-size:.78rem;color:var(--soft);letter-spacing:.04em}
+.card h3{font-size:1.22rem;margin:2px 0 4px}
+.oneline{background:var(--paper2);border-radius:9px;padding:11px 14px;font-weight:700;color:var(--ink);margin:12px 0;font-size:.98rem;border-left:4px solid var(--primary)}
+.analogy{font-size:.92rem;color:var(--ink2);background:linear-gradient(0deg,#fff,#fff)}
+.analogy .lbl{font-family:var(--mono);font-size:.7rem;color:var(--gold);letter-spacing:.1em;display:block;margin-bottom:2px}
+.muted{color:var(--soft)} .small{font-size:.86rem}
+.pill{display:inline-block;font-family:var(--mono);font-size:.72rem;padding:2px 9px;border-radius:20px;background:var(--paper2);color:var(--ink2)}
+
+/* threshold tables */
+table.th{width:100%;border-collapse:collapse;margin-top:12px;font-size:.88rem}
+table.th th,table.th td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--hair)}
+table.th th{font-family:var(--mono);font-size:.74rem;color:var(--soft);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+table.th td:first-child{font-family:var(--mono);font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:middle}
+
+/* ---------- pipeline ---------- */
+.pipe{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin-top:6px}
+.pnode{flex:1;min-width:150px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 14px;cursor:pointer;transition:.2s;position:relative}
+.pnode:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(27,42,48,.1);border-color:var(--primary)}
+.pnode .pn{font-family:var(--mono);font-size:.7rem;color:var(--soft)}
+.pnode .pt{font-weight:700;font-size:1.02rem;margin-top:2px}
+.pnode .pd{font-size:.8rem;color:var(--soft);margin-top:4px}
+.parrow{align-self:center;color:var(--soft);font-size:1.4rem;padding:0 6px;flex:none}
+.pipe .pstage{font-family:var(--mono);font-size:.7rem;color:#fff;border-radius:6px;padding:1px 8px;position:absolute;top:-9px;left:12px}
+.split-note{margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--ink2);background:var(--paper2);border-radius:10px;padding:12px 16px}
+.split-note .b{font-family:var(--mono);background:#fff;border:1px solid var(--line);border-radius:7px;padding:3px 10px;font-weight:600}
+
+/* ---------- EFA interactive ---------- */
+.stage{position:relative;height:360px;background:
+   linear-gradient(var(--hair) 1px,transparent 1px) 0 0/100% 30px,
+   var(--card);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
+.chip{position:absolute;font-family:var(--mono);font-weight:600;font-size:.82rem;padding:6px 11px;border-radius:9px;
+  background:#EDEAE2;color:#7A7466;border:1.5px solid #DED8CC;transition:all .9s cubic-bezier(.5,0,.2,1);user-select:none}
+.chip.sc{background:var(--sc-bg);color:var(--sc);border-color:#BFD5EC}
+.chip.ca{background:var(--ca-bg);color:var(--ca);border-color:#EFD7AE}
+.chip.ec{background:var(--ec-bg);color:var(--ec);border-color:#BCE2D2}
+.chip.bad{background:var(--alert-bg);color:var(--alert);border-color:#E9BCAE;animation:wob 1.2s ease}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.glabel{position:absolute;top:8px;font-family:var(--serif);font-weight:700;font-size:.92rem;opacity:0;transition:opacity .6s .5s}
+.glabel.show{opacity:1}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+button.btn{font-family:var(--sans);font-weight:700;font-size:.9rem;border:none;border-radius:10px;padding:10px 18px;cursor:pointer;transition:.18s}
+button.btn.primary{background:var(--primary);color:#fff}
+button.btn.primary:hover{background:var(--primary2)}
+button.btn.ghost{background:var(--card);color:var(--ink2);border:1px solid var(--line)}
+button.btn.ghost:hover{border-color:var(--primary);color:var(--primary)}
+.narr{margin-top:12px;font-size:.92rem;color:var(--ink2);min-height:1.4em}
+
+/* gauge */
+.gaugewrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.gverdict{font-family:var(--serif);font-weight:700;font-size:1.2rem}
+.slider{width:100%;-webkit-appearance:none;height:6px;border-radius:6px;background:linear-gradient(90deg,#C0492B,#C2761E,#2F8E72);outline:none;margin-top:10px}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--primary);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.slider::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--primary);cursor:pointer}
+
+/* loading matrix */
+table.load{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.84rem;margin-top:6px}
+table.load th,table.load td{padding:7px 8px;text-align:center;border:1px solid var(--hair)}
+table.load th{background:var(--paper2);font-size:.72rem;letter-spacing:.04em}
+table.load td:first-child,table.load th:first-child{text-align:left;font-weight:600}
+.cell-hi{background:#E6F4EE;color:var(--ec);font-weight:700}
+.cell-lo{color:#B8B2A4}
+.cell-bad{background:var(--alert-bg);color:var(--alert);font-weight:700}
+
+/* rotation svg toggle */
+.rotwrap{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+
+/* targets */
+.targets{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:6px}
+.targets figure{text-align:center}
+.targets figcaption{font-size:.82rem;margin-top:6px;color:var(--ink2);font-weight:600}
+.targets .sub{font-size:.74rem;color:var(--soft);font-weight:400}
+
+/* defense accordion */
+.acc{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px;background:var(--card)}
+.acc details{border-bottom:1px solid var(--hair)}
+.acc details:last-child{border-bottom:none}
+.acc summary{cursor:pointer;padding:15px 18px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary .q{color:var(--ink)}
+.acc summary .plus{font-family:var(--mono);color:var(--primary);font-size:1.3rem;transition:.2s;flex:none}
+.acc details[open] summary .plus{transform:rotate(45deg)}
+.acc .ans{padding:0 18px 18px;color:var(--ink2);font-size:.94rem}
+.acc .ans .say{background:var(--ec-bg);border-left:4px solid var(--ec);border-radius:8px;padding:11px 14px;margin-top:8px;color:var(--ink)}
+
+.cheat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.cheat .c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.cheat .c .k{font-family:var(--mono);font-weight:700;font-size:1.05rem}
+.cheat .c.sc .k{color:var(--sc)} .cheat .c.ca .k{color:var(--ca)} .cheat .c.ec .k{color:var(--ec)}
+.cheat .c .v{font-size:.86rem;color:var(--ink2);margin-top:3px}
+
+/* quiz */
+.quiz .q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:14px}
+.quiz .qt{font-weight:700;margin-bottom:10px}
+.quiz .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:9px;padding:10px 14px;margin-top:8px;cursor:pointer;font-family:var(--sans);font-size:.92rem;color:var(--ink);transition:.15s}
+.quiz .opt:hover{border-color:var(--primary)}
+.quiz .opt.correct{background:var(--ec-bg);border-color:var(--ec);color:var(--ec);font-weight:700}
+.quiz .opt.wrong{background:var(--alert-bg);border-color:var(--alert);color:var(--alert)}
+.quiz .fb{margin-top:10px;font-size:.88rem;color:var(--ink2);display:none;border-top:1px dashed var(--hair);padding-top:10px}
+.quiz .fb.show{display:block}
+.score{margin-top:18px;font-family:var(--serif);font-weight:700;font-size:1.3rem;text-align:center;color:var(--primary);min-height:1.4em}
+
+footer{background:var(--primary2);color:#cfe0dc;padding:40px 0;margin-top:30px}
+footer .wrap{font-size:.86rem}
+footer b{color:#fff}
+footer .fnote{font-size:.78rem;color:#9DBDB7;margin-top:10px;line-height:1.7}
+
+@media(max-width:760px){
+  .grid2{grid-template-columns:1fr}
+  .legend{grid-template-columns:1fr}
+  .targets{grid-template-columns:repeat(2,1fr)}
+  .cheat{grid-template-columns:1fr}
+  .pipe{flex-direction:column} .parrow{transform:rotate(90deg);align-self:center}
+}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<nav>
+ <div class="wrap">
+  <span class="brand">EAQUAL-15 · 統計學自學</span>
+  <a href="#big">大圖景</a>
+  <a href="#pre">前置檢查</a>
+  <a href="#efa">EFA</a>
+  <a href="#tools">整理結構</a>
+  <a href="#cfa">CFA·分樣本</a>
+  <a href="#valid">信度·效度</a>
+  <a href="#defense">上台防守</a>
+  <a href="#quiz">小測驗</a>
+ </div>
+</nav>
+
+<header>
+ <div class="wrap">
+  <span class="kick">給<b>&nbsp;EAQUAL-15&nbsp;</b>作者的方法學自學工具 · 高中生也讀得懂</span>
+  <h1>量表開發的<span class="hl">統計學</span>，<br>看這一頁就懂。</h1>
+  <p class="lead">你提出了一份 15 題的量表，理論上分成 <b>SC、CA、EC</b> 三個構面。可是「理論上分成三組」不等於「資料真的會分成三組」。這頁就是用你自己的量表當例子，把那一整套統計名詞，講成一條看得懂的流程。</p>
+
+  <div class="sentence">
+   一句話記住整套流程：
+   <br>
+   <span class="step">先確認資料能不能分群</span><span class="arr">→</span>
+   <span class="step">讓資料自己分群</span><span class="arr">→</span>
+   <span class="step">換一批樣本驗證模型站不站得住</span><span class="arr">→</span>
+   <span class="step">最後檢查「可不可靠、準不準」</span>
+  </div>
+
+  <div class="legend">
+   <div class="lg sc"><span class="code">SC</span><h4>來源可信度</h4><p>誰說的？這個帳號像不像真消費者。</p><span class="n">SC1–SC4 · 4 題</span></div>
+   <div class="lg ca"><span class="code">CA</span><h4>內容真實性</h4><p>說了什麼？內容有沒有具體細節。</p><span class="n">CA1–CA6 · 6 題</span></div>
+   <div class="lg ec"><span class="code">EC</span><h4>體驗一致性</h4><p>對得上嗎？事後體驗與描述一不一致。</p><span class="n">EC1–EC5 · 5 題</span></div>
+  </div>
+ </div>
+</header>
+
+<!-- ===== BIG PICTURE ===== -->
+<section id="big"><div class="wrap reveal">
+ <div class="sec-head"><span class="sec-no">0</span><h2>大圖景：一條「檢驗生產線」</h2></div>
+ <p class="sec-sub">把這些名詞放進一條流程裡，它們就不再分散。點任一個方塊，會跳到該段的詳細解說。整條線只在回答一件事：<b>我宣稱的三構面，撐不撐得住真實資料？</b></p>
+
+ <div class="pipe">
+  <a class="pnode" href="#pre" style="text-decoration:none;color:inherit"><span class="pstage" style="background:var(--soft)">準備</span><span class="pn">STEP 1</span><div class="pt">KMO + Bartlett</div><div class="pd">資料適不適合分群？</div></a>
+  <span class="parrow">→</span>
+  <a class="pnode" href="#efa" style="text-decoration:none;color:inherit"><span class="pstage" style="background:var(--ca)">探索</span><span class="pn">STEP 2</span><div class="pt">EFA</div><div class="pd">讓資料自己分群</div></a>
+  <span class="parrow">→</span>
+  <a class="pnode" href="#tools" style="text-decoration:none;color:inherit"><span class="pstage" style="background:var(--ca)">整理</span><span class="pn">STEP 3</span><div class="pt">特徵值·轉軸·負荷量</div><div class="pd">確定幾群、把群整理清楚</div></a>
+  <span class="parrow">→</span>
+  <a class="pnode" href="#cfa" style="text-decoration:none;color:inherit"><span class="pstage" style="background:var(--sc)">驗證</span><span class="pn">STEP 4</span><div class="pt">CFA</div><div class="pd">用另一批樣本確認模型</div></a>
+  <span class="parrow">→</span>
+  <a class="pnode" href="#valid" style="text-decoration:none;color:inherit"><span class="pstage" style="background:var(--ec)">把關</span><span class="pn">STEP 5</span><div class="pt">信度 · 效度</div><div class="pd">可不可靠？準不準？</div></a>
+ </div>
+
+ <div class="split-note">
+  <span>⚠ 為什麼你的計畫寫「<b>n≥500，切成兩組各 250</b>」？</span>
+  <span class="b">250 → 跑 EFA（找結構）</span>
+  <span class="b">250 → 跑 CFA（驗結構）</span>
+  <span>同一批資料不能「先找答案、再用同一批證明自己找對」——這叫 double-dipping，會高估表現。<a href="#cfa" style="color:var(--primary);font-weight:600">↓ 詳見 STEP 4</a></span>
+ </div>
+</div></section>
+
+<!-- ===== PRE-CHECK ===== -->
+<section id="pre"><div class="wrap reveal">
+ <div class="sec-head"><span class="sec-no">1</span><h2>前置檢查：資料配不配做分析？</h2></div>
+ <p class="sec-sub">在分群之前，要先確認這份問卷資料「夠不夠格」被拿來做因素分析。兩個檢查一起看：KMO 看適合度，Bartlett 看相關性。</p>
+
+ <div class="grid2">
+  <div class="card">
+   <div class="term">KMO · Kaiser-Meyer-Olkin</div>
+   <h3>取樣適切性</h3>
+   <div class="oneline">資料之間夠不夠相關，適不適合做因素分析？</div>
+   <p class="analogy"><span class="lbl">白話比喻</span>因素分析的前提是「題目彼此有關係」，才有共同的東西可以抽出來。KMO 就像跑步前先量心跳——確認你「體質」適合再開跑。題目彼此越相關，KMO 越高。</p>
+   <p class="small muted" style="margin-top:10px">拖動下面的滑桿，看不同 KMO 值代表什麼：</p>
+   <div class="gaugewrap" style="margin-top:6px">
+     <svg id="kmoGauge" viewBox="0 0 200 120" width="200" height="120">
+       <path d="M20,110 A80,80 0 0,1 180,110" fill="none" stroke="#E2DCCF" stroke-width="16" stroke-linecap="round"/>
+       <path id="kmoArc" d="" fill="none" stroke="#2F8E72" stroke-width="16" stroke-linecap="round"/>
+       <line id="kmoNeedle" x1="100" y1="110" x2="100" y2="40" stroke="#1B2A30" stroke-width="3"/>
+       <circle cx="100" cy="110" r="6" fill="#1B2A30"/>
+     </svg>
+     <div>
+       <div class="mono" style="font-size:1.6rem;font-weight:700" id="kmoVal">0.82</div>
+       <div class="gverdict" id="kmoVerdict">很好</div>
+     </div>
+   </div>
+   <input class="slider" type="range" id="kmoSlider" min="40" max="98" value="82">
+   <table class="th">
+    <tr><th>KMO</th><th>判斷</th></tr>
+    <tr><td>≥ .90</td><td><span class="dot" style="background:#2F8E72"></span>非常好</td></tr>
+    <tr><td>.80–.89</td><td><span class="dot" style="background:#5DA98C"></span>很好</td></tr>
+    <tr><td>.70–.79</td><td><span class="dot" style="background:#C2761E"></span>可以接受</td></tr>
+    <tr><td>.60–.69</td><td><span class="dot" style="background:#D89A57"></span>勉強可用</td></tr>
+    <tr><td>&lt; .60</td><td><span class="dot" style="background:#C0492B"></span>不適合做因素分析</td></tr>
+   </table>
+  </div>
+
+  <div class="card">
+   <div class="term">Bartlett's Test of Sphericity</div>
+   <h3>球形檢定</h3>
+   <div class="oneline">題目之間到底有沒有顯著相關？還是各走各的？</div>
+   <p class="analogy"><span class="lbl">白話比喻</span>如果 15 個題目彼此完全沒關係（像 15 個陌生人），就沒有「共同因素」可以找，分群就沒意義。Bartlett 就是檢查：這些題目是不是「真的有話聊」。</p>
+   <p class="small" style="margin-top:12px;background:var(--paper2);border-radius:9px;padding:12px 14px">
+     看 <b class="mono">p 值</b>，而且你會「希望它顯著」：<br>
+     <span class="pill" style="background:var(--ec-bg);color:var(--ec)">p &lt; .05　✔ 題目間有顯著相關 → 可以做</span><br>
+     <span class="pill" style="background:var(--alert-bg);color:var(--alert);margin-top:6px">p ≥ .05　✘ 相關不足 → 不適合做</span>
+   </p>
+   <div class="oneline" style="border-left-color:var(--ca);margin-top:16px">
+     一句話分工：<b>KMO 看「適不適合」分群；Bartlett 看「有沒有關聯」可以分群。</b>
+   </div>
+   <p class="small muted">這兩個是 EFA 的「入場券」。通過了，才進到下一步。</p>
+  </div>
+ </div>
+</div></section>
+
+<!-- ===== EFA ===== -->
+<section id="efa"><div class="wrap reveal">
+ <div class="sec-head"><span class="sec-no">2</span><h2>EFA：讓資料自己分群</h2></div>
+ <p class="sec-sub"><b>EFA（探索性因素分析）</b>的精神是：先不要告訴資料答案，讓受試者的回答模式自己說話——看這 15 題實際上會不會聚成三群。如果 SC 的題目聚在一起、CA 聚在一起、EC 聚在一起，你的三構面設計才有初步證據。</p>
+
+ <div class="card">
+  <p class="analogy"><span class="lbl">白話比喻</span>像把全班學生放開，不指定組別，看他們自己照興趣坐成幾桌。如果剛好坐成你預期的三桌，代表你的分類「合理」；如果有人到處亂坐，那一題可能要修改或刪掉。</p>
+
+  <div class="stage" id="efaStage">
+    <div class="glabel sc" id="lab-sc" style="left:12%">SC 來源可信度</div>
+    <div class="glabel ca" id="lab-ca" style="left:44%">CA 內容真實性</div>
+    <div class="glabel ec" id="lab-ec" style="left:75%">EC 體驗一致性</div>
+  </div>
+
+  <div class="controls">
+    <button class="btn primary" id="runEFA">▶ 跑 EFA（讓資料分群）</button>
+    <button class="btn ghost" id="badEFA">顯示一題「跑錯群」的情況</button>
+    <button class="btn ghost" id="resetEFA">↺ 重來</button>
+  </div>
+  <p class="narr" id="efaNarr">點上面的按鈕，看 15 個散亂的題項如何聚成三群。</p>
+ </div>
+</div></section>
+
+<!-- ===== TOOLS: eigenvalue / rotation / loading ===== -->
+<section id="tools"><div class="wrap reveal">
+ <div class="sec-head"><span class="sec-no">3</span><h2>整理分群的三把工具</h2></div>
+ <p class="sec-sub">EFA 把資料丟下去之後，要靠三樣東西把結果整理清楚：用<b>特徵值</b>決定留幾群、用<b>轉軸</b>讓歸屬更明確、用<b>因素負荷量</b>判斷每一題屬於哪一群。</p>
+
+ <div class="grid2" style="align-items:start">
+  <div class="card">
+   <div class="term">Eigenvalue · 特徵值</div>
+   <h3>要留下幾群？</h3>
+   <div class="oneline" style="border-left-color:var(--ca)">每一群（因素）能「解釋多少資訊」？越大代表那群越重要。</div>
+   <p class="small muted">傳統規則：特徵值 &gt; 1 的因素可保留。再搭配下面的「陡坡圖（scree plot）」找轉折點（手肘），最理想是前 3 群明顯高、之後驟降——剛好對應 SC/CA/EC。</p>
+   <svg id="scree" viewBox="0 0 360 200" width="100%" height="200" style="margin-top:8px"></svg>
+   <p class="small" style="margin-top:4px"><span class="pill" style="background:var(--ec-bg);color:var(--ec)">手肘在第 3 點之後</span> → 支持三因素結構。</p>
+  </div>
+
+  <div class="card">
+   <div class="term">Factor Loading · 因素負荷量</div>
+   <h3>每一題屬於哪一群？</h3>
+   <div class="oneline" style="border-left-color:var(--ec)">某題與某個因素的「關聯強度」。SC 題目就該在 SC 因素上負荷高。</div>
+   <table class="load" id="loadTbl">
+     <tr><th>題項</th><th>因素1<br>SC</th><th>因素2<br>CA</th><th>因素3<br>EC</th></tr>
+   </table>
+   <table class="th" style="margin-top:10px">
+     <tr><th>負荷量 λ</th><th>判斷</th></tr>
+     <tr><td>≥ .70</td><td>很好</td></tr>
+     <tr><td>≥ .60</td><td>你論文設定的門檻（合理偏嚴謹）</td></tr>
+     <tr><td>&lt; .40</td><td>偏弱，可能要檢討或刪題</td></tr>
+   </table>
+   <button class="btn ghost" id="badLoad" style="margin-top:12px">顯示一題「兩邊都沾」的問題題（交叉負荷）</button>
+  </div>
+ </div>
+
+ <div class="card" style="margin-top:18px">
+   <div class="term">Rotation · 轉軸</div>
+   <h3>讓分群結果「看得更清楚」</h3>
+   <div class="oneline">轉軸不改變資料本身，只是換個角度看，讓題項歸屬更明確。</div>
+   <div class="rotwrap">
+     <svg id="rotSvg" viewBox="0 0 260 220" width="260" height="220"></svg>
+     <div style="flex:1;min-width:260px">
+       <div class="controls" style="margin-top:0">
+         <button class="btn ghost" id="rotOrth">正交轉軸（軸互相垂直）</button>
+         <button class="btn primary" id="rotObl">斜交轉軸（軸可傾斜）</button>
+       </div>
+       <table class="th">
+         <tr><th>類型</th><th>假設</th><th>適合</th></tr>
+         <tr><td>正交 Orthogonal</td><td>因素彼此<b>不相關</b></td><td>較少用於管理/心理</td></tr>
+         <tr><td>斜交 Oblique</td><td>因素<b>可以相關</b></td><td>管理、消費行為構念</td></tr>
+       </table>
+       <p class="analogy" style="margin-top:10px"><span class="lbl">為什麼 EAQUAL 用斜交</span>SC、CA、EC 在理論上本來就可能彼此相關——來源可信的評論，內容也常比較真實；內容真實，事後一致性也常較高。所以允許因素相關的<b>斜交轉軸</b>，比假設互相獨立的正交更貼近現實。</p>
+     </div>
+   </div>
+ </div>
+</div></section>
+
+<!-- ===== CFA + split sample ===== -->
+<section id="cfa"><div class="wrap reveal">
+ <div class="sec-head"><span class="sec-no">4</span><h2>CFA：換一批樣本，驗證模型</h2></div>
+ <p class="sec-sub"><b>EFA 是「找結構」，CFA 是「驗結構」。</b>EFA 讓資料自己分群；CFA 則是你已經提出一個明確模型（SC 由 SC1–4 量、CA 由 CA1–6 量、EC 由 EC1–5 量），再用另一批資料檢查：這個模型跟真實資料「合不合」。</p>
+
+ <div class="grid2">
+  <div class="card" style="border-top:4px solid var(--ca)">
+   <div class="term">Exploratory</div>
+   <h3>EFA · 探索</h3>
+   <p>「我不預設答案，讓資料告訴我題目會分成幾群。」</p>
+   <p class="small muted" style="margin-top:8px">適合：量表還在初步階段（像你現在的「初步原型」）。產出：題目<b>自然</b>形成幾個因素。</p>
+  </div>
+  <div class="card" style="border-top:4px solid var(--sc)">
+   <div class="term">Confirmatory</div>
+   <h3>CFA · 驗證</h3>
+   <p>「我已經提出三構面模型，請資料證明它站得住。」</p>
+   <p class="small muted" style="margin-top:8px">適合：已有明確理論模型時。產出：<b>適配度指標</b>（下表）告訴你模型好不好。</p>
+  </div>
+ </div>
+
+ <div class="card" style="margin-top:18px">
+   <h3 style="font-size:1.05rem">為什麼要把 500 份切成兩組？（避免 double-dipping）</h3>
+   <p class="analogy" style="margin-top:6px"><span class="lbl">白話比喻</span>用同一批資料先找結構、再用同一批資料證明結構成立，就像<b>用同一份考卷先偷看答案，再用同一份考卷證明自己「猜」對了</b>——當然會「表現很好」，但那是假的好。所以要：一組找、另一組驗。</p>
+   <div class="split-note" style="margin-top:12px">
+     <span class="b" style="border-color:var(--soft)">問卷 n ≥ 500</span>
+     <span class="parrow" style="padding:0">→ 隨機切分 →</span>
+     <span class="b" style="border-color:var(--ca);color:var(--ca)">子樣本 A · 250 · 做 EFA</span>
+     <span class="b" style="border-color:var(--sc);color:var(--sc)">子樣本 B · 250 · 做 CFA</span>
+   </div>
+ </div>
+
+ <div class="card" style="margin-top:18px">
+   <div class="term">Model Fit Indices · 模型適配度</div>
+   <h3>CFA 常看的幾個指標</h3>
+   <p class="small muted">上台不必全報，但要知道它們都在回答同一件事：「模型畫的結構，跟真實資料像不像」。</p>
+   <table class="th">
+     <tr><th>指標</th><th>常見標準</th><th>白話意思</th></tr>
+     <tr><td>CFI / TLI</td><td>&gt; .90（&gt;.95 更佳）</td><td>模型整體適配得好不好</td></tr>
+     <tr><td>RMSEA</td><td>&lt; .08（&lt;.06 更佳）</td><td>模型的「平均誤差」大不大</td></tr>
+     <tr><td>SRMR</td><td>&lt; .08</td><td>預測與實際的殘差大不大</td></tr>
+     <tr><td>λ (負荷量)</td><td>&gt; .60</td><td>每一題能不能代表它的構面</td></tr>
+   </table>
+ </div>
+</div></section>
+
+<!-- ===== reliability / validity ===== -->
+<section id="valid"><div class="wrap reveal">
+ <div class="sec-head"><span class="sec-no">5</span><h2>最後把關：可不可靠？準不準？</h2></div>
+ <p class="sec-sub">模型結構對了，還要問兩件事——量得<b>穩不穩（信度）</b>、量得<b>對不對（效度）</b>。這對應你論文的 H1a–H1c 假說。</p>
+
+ <div class="card">
+   <h3 style="font-size:1.08rem">先用「打靶」分清楚：信度 ≠ 效度</h3>
+   <p class="small muted">靶心＝你真正想測的東西（期望真實性）。每一個彈孔＝一次測量。</p>
+   <div class="targets" id="targets"></div>
+ </div>
+
+ <div class="grid2" style="margin-top:18px;align-items:start">
+   <div class="card" style="border-top:4px solid var(--ec)">
+     <div class="term">Reliability · 信度（穩不穩）</div>
+     <h3>Cronbach's α / 組合信度 CR</h3>
+     <div class="oneline" style="border-left-color:var(--ec)">同一構面的題目，量出來的結果穩不穩定、一致不一致。</div>
+     <p class="small">門檻：<span class="pill" style="background:var(--ec-bg);color:var(--ec)">α 與 CR 都 &gt; .70</span>（你的 H1a）。越高代表這幾題「很有默契」，都在量同一件事。</p>
+   </div>
+   <div class="card" style="border-top:4px solid var(--sc)">
+     <div class="term">Convergent Validity · 收斂效度</div>
+     <h3>AVE / 因素負荷量</h3>
+     <div class="oneline" style="border-left-color:var(--sc)">同一構面的題目，是不是真的「都在量同一件事」、抓得夠緊。</div>
+     <p class="small">門檻：<span class="pill" style="background:var(--sc-bg);color:var(--sc)">AVE &gt; .50</span>、<span class="pill" style="background:var(--sc-bg);color:var(--sc)">負荷量 &gt; .60</span>（你的 H1b）。AVE = 構面平均能解釋題目多少變異。</p>
+   </div>
+ </div>
+
+ <div class="card" style="margin-top:18px;border-top:4px solid var(--ca)">
+   <div class="term">Discriminant Validity · 區別效度</div>
+   <h3>SC、CA、EC 真的是「三件不同的事」嗎？</h3>
+   <div class="oneline" style="border-left-color:var(--ca)">不同構面之間要夠不一樣，不能其實在量同一個東西（換湯不換藥）。</div>
+   <table class="th">
+     <tr><th>方法</th><th>標準</th><th>白話</th></tr>
+     <tr><td>Fornell-Larcker</td><td>√AVE &gt; 構面間相關</td><td>構面跟「自己題目」的關係，要比跟「別的構面」更緊</td></tr>
+     <tr><td>HTMT</td><td>&lt; .85</td><td>兩構面太像就會超標</td></tr>
+   </table>
+   <p class="analogy" style="margin-top:10px"><span class="lbl">jingle-jangle 謬誤（白話）</span>「名字不同、其實一樣」（jangle），或「名字一樣、其實不同」（jingle）。例如你論文特別檢查 EC（體驗一致性）會不會其實就是 SERVQUAL 的「可靠性」——相關落在 .30–.85 才剛好：太高代表重複、太低代表定義有問題。</p>
+ </div>
+</div></section>
+
+<!-- ===== defense ===== -->
+<section id="defense"><div class="wrap reveal">
+ <div class="sec-head"><span class="sec-no">6</span><h2>上台防守包</h2></div>
+ <p class="sec-sub">關鍵心法：<b>台上主線講「概念貢獻」，統計只當安全牌。</b>把「還沒實證」講成「研究定位清楚」，不是「我還沒做完」。下面是被問到時的標準答法。</p>
+
+ <div class="card" style="border-left:5px solid var(--ec)">
+   <b>最穩的定位句（可當主軸收尾）</b>
+   <p style="margin-top:6px">「本研究目前的重點，不在於宣稱量表已經完成，而在於提出一個<b>可以被驗證、可以被修正、也可以被平台應用</b>的期望真實性測量框架。EAQUAL-15 是量表初步原型，MACS 是平台介入構想，三軌研究設計就是後續的驗證路徑。」</p>
+ </div>
+
+ <div class="acc">
+  <details><summary><span class="q">Q：為什麼用 EFA？</span><span class="plus">+</span></summary>
+   <div class="ans">因為量表還在初步原型階段，三構面雖有理論基礎，但仍需讓實際資料檢驗題項是否自然聚合。
+    <div class="say">「EAQUAL-15 目前是初步原型，三構面有理論基礎，但仍需讓資料檢驗題項是否自然聚成三群，所以先用 EFA 探索。」</div>
+   </div></details>
+  <details><summary><span class="q">Q：那為什麼還要 CFA？</span><span class="plus">+</span></summary>
+   <div class="ans">EFA 只給探索性證據；CFA 才能用另一組資料驗證三因素模型是否成立。
+    <div class="say">「EFA 是探索、CFA 是驗證，兩者是量表建構中前後銜接的程序——先找結構，再確認結構。」</div>
+   </div></details>
+  <details><summary><span class="q">Q：為什麼用斜交轉軸？</span><span class="plus">+</span></summary>
+   <div class="ans">因為 SC、CA、EC 理論上可能相關，假設互相獨立的正交轉軸不貼近現實。
+    <div class="say">「來源可信的評論，內容真實性也常較高，因此採用允許因素相關的斜交轉軸，比正交更符合消費行為構念。」</div>
+   </div></details>
+  <details><summary><span class="q">Q：KMO 與 Bartlett 是做什麼的？</span><span class="plus">+</span></summary>
+   <div class="ans">是 EFA 前的資料適切性檢查。
+    <div class="say">「KMO 看資料適不適合做因素分析（希望 &gt;.70），Bartlett 看題項間相關是否顯著（希望 p&lt;.05）；兩者通過才適合進一步 EFA。」</div>
+   </div></details>
+  <details><summary><span class="q">Q：為什麼把 500 份切成兩組？</span><span class="plus">+</span></summary>
+   <div class="ans">避免同一批資料同時探索又驗證造成偏誤（double-dipping）。
+    <div class="say">「為避免同一筆資料同時用於探索與驗證造成偏誤，將 n≥500 隨機切分為兩組，一組 EFA、一組 CFA。」</div>
+   </div></details>
+  <details><summary><span class="q">⚠ 大三/二技生講太細會不會「超出預期」？</span><span class="plus">+</span></summary>
+   <div class="ans">會。講得太滿、太像已經做過整輪量化，反而引來追問。語氣要誠實、穩健、不炫技：<b>表達「我知道後續要走什麼驗證程序」就好，不要表演「我會完整操作因素分析」。</b>
+    <div class="say">「後續會先用 EFA 檢查 15 題是否自然形成三因素，再用 CFA 確認模型是否穩定；因此本研究定位為量表初步原型，而非已完成驗證的正式量表。」</div>
+    <p class="small muted" style="margin-top:8px">特徵值、陡坡圖、KMO、Bartlett 這些放心裡當 Q&A 防守用就好，台上別主動展開，免得把自己拖進統計戰場。</p>
+   </div></details>
+ </div>
+
+ <h3 style="margin-top:22px;font-size:1.05rem">一句話記法</h3>
+ <div class="cheat">
+   <div class="c sc"><div class="k">EFA → CFA</div><div class="v">先讓資料分群，再用另一批驗證模型</div></div>
+   <div class="c ca"><div class="k">KMO / Bartlett</div><div class="v">適不適合分群 / 有沒有關聯可分群</div></div>
+   <div class="c ec"><div class="k">信度 / 效度</div><div class="v">量得穩不穩 / 量得對不對</div></div>
+ </div>
+</div></section>
+
+<!-- ===== quiz ===== -->
+<section id="quiz"><div class="wrap reveal">
+ <div class="sec-head"><span class="sec-no">7</span><h2>小測驗：檢查自己懂了沒</h2></div>
+ <p class="sec-sub">六題，點選答案會立刻看到對錯與解說。全部答完會出現分數。</p>
+ <div class="quiz" id="quizBox"></div>
+ <div class="score" id="score"></div>
+</div></section>
+
+<footer><div class="wrap">
+ <b>給作者的方法學自學工具</b> · 以 EAQUAL-15（期望真實性量表）為貫穿例子<br>
+ 涵蓋：KMO · Bartlett · EFA · 特徵值 · 轉軸 · 因素負荷量 · CFA · 適配度指標 · 信度（α/CR）· 效度（AVE/區別效度）
+ <div class="fnote">提醒：本頁是把統計觀念講到「高中生也讀得懂」的程度，方便你聽得懂、講得出、被問不慌；正式操作分析時，仍應依量表發展標準程序與統計教科書（如 Hair et al. 多變量分析）執行。各門檻值為常見參考標準，不同領域與審查者可能略有差異。</div>
+</div></footer>
+
+<script>
+/* ---------- reveal on scroll ---------- */
+const io=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- nav active ---------- */
+const navLinks=[...document.querySelectorAll('nav a')];
+const secs=navLinks.map(a=>document.querySelector(a.getAttribute('href')));
+const navIO=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){
+  navLinks.forEach(a=>a.classList.remove('on'));
+  const i=secs.indexOf(e.target); if(i>=0)navLinks[i].classList.add('on');
+}})},{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>{if(s)navIO.observe(s)});
+
+/* ---------- KMO gauge ---------- */
+const slider=document.getElementById('kmoSlider');
+function polar(cx,cy,r,deg){const a=(deg-180)*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function updKMO(){
+  const v=+slider.value/100;
+  document.getElementById('kmoVal').textContent=v.toFixed(2);
+  // arc 0..1 maps to 180deg sweep starting at left(180) to right(360/0)
+  const deg=v*180;
+  const [ex,ey]=polar(100,110,80,deg);
+  document.getElementById('kmoArc').setAttribute('d',`M20,110 A80,80 0 0,1 ${ex.toFixed(1)},${ey.toFixed(1)}`);
+  const [nx,ny]=polar(100,110,72,deg);
+  const nd=document.getElementById('kmoNeedle');
+  nd.setAttribute('x2',nx.toFixed(1)); nd.setAttribute('y2',ny.toFixed(1));
+  let col,txt;
+  if(v>=.90){col='#2F8E72';txt='非常好';}
+  else if(v>=.80){col='#5DA98C';txt='很好';}
+  else if(v>=.70){col='#C2761E';txt='可以接受';}
+  else if(v>=.60){col='#D89A57';txt='勉強可用';}
+  else{col='#C0492B';txt='不適合做因素分析';}
+  document.getElementById('kmoArc').setAttribute('stroke',col);
+  const ver=document.getElementById('kmoVerdict'); ver.textContent=txt; ver.style.color=col;
+}
+slider.addEventListener('input',updKMO); updKMO();
+
+/* ---------- EFA cluster demo ---------- */
+const items=[
+ {id:'SC1',g:'sc'},{id:'SC2',g:'sc'},{id:'SC3',g:'sc'},{id:'SC4',g:'sc'},
+ {id:'CA1',g:'ca'},{id:'CA2',g:'ca'},{id:'CA3',g:'ca'},{id:'CA4',g:'ca'},{id:'CA5',g:'ca'},{id:'CA6',g:'ca'},
+ {id:'EC1',g:'ec'},{id:'EC2',g:'ec'},{id:'EC3',g:'ec'},{id:'EC4',g:'ec'},{id:'EC5',g:'ec'}
+];
+const stage=document.getElementById('efaStage');
+const scatter=[ // random-ish scattered start positions (%)
+ [20,18],[62,12],[80,40],[35,55],[8,42],[50,30],[72,60],[25,75],[55,68],[88,22],
+ [15,62],[42,15],[68,78],[30,35],[78,72]
+];
+const chipEls=[];
+function place(el,xp,yp){el.style.left=xp+'%';el.style.top=yp+'%';}
+function buildChips(){
+  stage.querySelectorAll('.chip').forEach(c=>c.remove());
+  chipEls.length=0;
+  items.forEach((it,i)=>{
+    const el=document.createElement('div');
+    el.className='chip'; el.textContent=it.id; el.dataset.g=it.g;
+    place(el,scatter[i][0],scatter[i][1]);
+    stage.appendChild(el); chipEls.push(el);
+  });
+  document.querySelectorAll('.glabel').forEach(l=>l.classList.remove('show'));
+}
+function groupPos(g,k,total){
+  const cols={sc:[6,30],ca:[38,66],ec:[70,96]}; // x range per group
+  const [x0,x1]=cols[g];
+  const cols2=2; const row=Math.floor(k/cols2), col=k%cols2;
+  const x=x0+ (col)*( (x1-x0)/1.2 )*0.5 + 2;
+  const y=24 + row*16;
+  return [x,y];
+}
+function runEFA(){
+  const counts={sc:0,ca:0,ec:0};
+  chipEls.forEach(el=>{
+    const g=el.dataset.g; el.classList.remove('bad');
+    el.classList.add(g);
+    const [x,y]=groupPos(g,counts[g]++, 0);
+    place(el,x,y);
+  });
+  document.querySelectorAll('.glabel').forEach(l=>l.classList.add('show'));
+  document.getElementById('efaNarr').innerHTML='✔ 15 個題項自然聚成三群：<b style="color:var(--sc)">SC</b>、<b style="color:var(--ca)">CA</b>、<b style="color:var(--ec)">EC</b>。題目都落在「預期的構面」上 → 三構面設計獲得初步資料支持。';
+}
+function badEFA(){
+  runEFA();
+  setTimeout(()=>{
+    // make CA5 (the reverse item) drift toward EC / look ambiguous
+    const idx=items.findIndex(i=>i.id==='CA5');
+    const el=chipEls[idx];
+    el.classList.remove('ca'); el.classList.add('bad');
+    place(el,52,82); // floating between groups, bottom
+    document.getElementById('efaNarr').innerHTML='⚠ 注意 <b style="color:var(--alert)">CA5</b>（反向題）：它沒有乖乖落在 CA 群，反而卡在兩群之間（交叉負荷／負荷量太低）。這代表這一題可能需要<b>修改或刪除</b>——這正是 EFA「題項純化」的功能。';
+  },950);
+}
+document.getElementById('runEFA').onclick=()=>{buildChips();setTimeout(runEFA,60);};
+document.getElementById('badEFA').onclick=()=>{buildChips();setTimeout(badEFA,60);};
+document.getElementById('resetEFA').onclick=()=>{buildChips();document.getElementById('efaNarr').textContent='已重置。點按鈕讓題項重新分群。';};
+buildChips();
+
+/* ---------- scree plot ---------- */
+(function(){
+  const eig=[4.9,3.0,2.1,0.72,0.55,0.44,0.36,0.30];
+  const svg=document.getElementById('scree');
+  const W=360,H=200,pl=34,pb=28,pt=14,pr=12;
+  const maxE=5, n=eig.length;
+  const x=i=> pl + i*( (W-pl-pr)/(n-1) );
+  const y=v=> (H-pb) - (v/maxE)*(H-pb-pt);
+  let ns='';
+  // axes
+  ns+=`<line x1="${pl}" y1="${H-pb}" x2="${W-pr}" y2="${H-pb}" stroke="#D8D2C5"/>`;
+  ns+=`<line x1="${pl}" y1="${pt}" x2="${pl}" y2="${H-pb}" stroke="#D8D2C5"/>`;
+  // y=1 reference line
+  ns+=`<line x1="${pl}" y1="${y(1)}" x2="${W-pr}" y2="${y(1)}" stroke="#C0492B" stroke-dasharray="4 4" opacity=".6"/>`;
+  ns+=`<text x="${W-pr}" y="${y(1)-4}" font-size="9" fill="#C0492B" text-anchor="end" font-family="monospace">特徵值 = 1</text>`;
+  // polyline
+  let pts=eig.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+  ns+=`<polyline points="${pts}" fill="none" stroke="#0F5A52" stroke-width="2.5"/>`;
+  // points
+  eig.forEach((v,i)=>{
+    const keep=v>1; const c=keep?'#C2761E':'#9AA39F';
+    ns+=`<circle cx="${x(i)}" cy="${y(v)}" r="${keep?5:3.5}" fill="${c}"><title>因素${i+1}：特徵值 ${v}</title></circle>`;
+  });
+  // elbow marker after 3rd
+  ns+=`<text x="${x(2)}" y="${y(2.1)-12}" font-size="10" fill="#0F5A52" text-anchor="middle" font-family="monospace">↙ 手肘</text>`;
+  // labels
+  for(let i=0;i<n;i++) ns+=`<text x="${x(i)}" y="${H-pb+14}" font-size="8.5" fill="#8A8478" text-anchor="middle" font-family="monospace">F${i+1}</text>`;
+  svg.innerHTML=ns;
+})();
+
+/* ---------- loading matrix ---------- */
+const loadData=[
+ ['SC1',.78,.18,.11],['SC2',.81,.15,.09],['SC3',.74,.20,.13],['SC4',.80,.12,.10],
+ ['CA1',.16,.77,.19],['CA2',.14,.82,.16],['CA3',.20,.75,.21],['CA4',.18,.79,.17],['CA5',.12,.71,.24],['CA6',.15,.73,.18],
+ ['EC1',.13,.19,.80],['EC2',.11,.17,.83],['EC3',.18,.22,.74],['EC4',.10,.16,.81],['EC5',.14,.20,.78]
+];
+const colOf={SC:1,CA:2,EC:3};
+function renderLoad(badRow){
+  const t=document.getElementById('loadTbl');
+  t.querySelectorAll('tr.r').forEach(r=>r.remove());
+  loadData.forEach(row=>{
+    const tr=document.createElement('tr'); tr.className='r';
+    const pre=row[0].slice(0,2);
+    const own=colOf[pre];
+    let cells=`<td>${row[0]}</td>`;
+    for(let c=1;c<=3;c++){
+      let cls= c===own ? 'cell-hi' : (row[c]<0.4?'cell-lo':'');
+      cells+=`<td class="${cls}">${row[c].toFixed(2)}</td>`;
+    }
+    tr.innerHTML=cells;
+    t.appendChild(tr);
+  });
+  if(badRow){
+    const tr=document.createElement('tr'); tr.className='r';
+    tr.innerHTML=`<td>CA5*</td><td class="cell-bad">.46</td><td class="cell-bad">.49</td><td>.21</td>`;
+    t.appendChild(tr);
+    const note=document.createElement('tr'); note.className='r';
+    note.innerHTML=`<td colspan="4" style="text-align:left;font-family:var(--sans);color:var(--alert);font-size:.8rem;border:none">↑ CA5* 在 SC(.46) 與 CA(.49) 都偏高、都沒過 .60 → 兩邊都沾的「交叉負荷」，歸屬不清，應修改或刪除。</td>`;
+    t.appendChild(note);
+  }
+}
+renderLoad(false);
+let badShown=false;
+document.getElementById('badLoad').onclick=function(){
+  badShown=!badShown; renderLoad(badShown);
+  this.textContent=badShown?'↺ 收起問題題':'顯示一題「兩邊都沾」的問題題（交叉負荷）';
+};
+
+/* ---------- rotation svg ---------- */
+function drawRot(oblique){
+  const svg=document.getElementById('rotSvg');
+  const cx=130,cy=110;
+  // three clusters of points
+  const clusters=[
+    {c:'#37659B',pts:[[60,55],[72,48],[55,62],[66,58]]},
+    {c:'#C2761E',pts:[[185,60],[195,72],[178,68],[190,55]]},
+    {c:'#2F8E72',pts:[[120,175],[132,168],[112,168],[126,180]]}
+  ];
+  let ns='';
+  // axes
+  if(oblique){
+    ns+=`<line x1="20" y1="${cy+40}" x2="240" y2="${cy-40}" stroke="#0F5A52" stroke-width="2"/>`;
+    ns+=`<line x1="70" y1="20" x2="150" y2="200" stroke="#0F5A52" stroke-width="2"/>`;
+    ns+=`<text x="232" y="${cy-44}" font-size="10" fill="#0F5A52" font-family="monospace">F1</text>`;
+    ns+=`<text x="150" y="200" font-size="10" fill="#0F5A52" font-family="monospace">F2</text>`;
+  }else{
+    ns+=`<line x1="20" y1="${cy}" x2="240" y2="${cy}" stroke="#9AA39F" stroke-width="2"/>`;
+    ns+=`<line x1="${cx}" y1="20" x2="${cx}" y2="200" stroke="#9AA39F" stroke-width="2"/>`;
+    ns+=`<text x="232" y="${cy-6}" font-size="10" fill="#9AA39F" font-family="monospace">F1</text>`;
+    ns+=`<text x="${cx+4}" y="28" font-size="10" fill="#9AA39F" font-family="monospace">F2</text>`;
+  }
+  clusters.forEach(cl=>cl.pts.forEach(p=>{
+    ns+=`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${cl.c}"/>`;
+  }));
+  svg.innerHTML=ns;
+}
+drawRot(true);
+document.getElementById('rotOrth').onclick=function(){drawRot(false);this.className='btn primary';document.getElementById('rotObl').className='btn ghost';};
+document.getElementById('rotObl').onclick=function(){drawRot(true);this.className='btn primary';document.getElementById('rotOrth').className='btn ghost';};
+
+/* ---------- targets (reliability vs validity) ---------- */
+(function(){
+  const defs=[
+    {t:'不準也不穩',s:'低信度 · 低效度',pts:[[28,20],[60,30],[18,60],[70,68],[45,15]],ring:false},
+    {t:'穩但不準',s:'高信度 · 低效度',pts:[[68,28],[72,34],[66,32],[70,26],[74,30]],ring:false},
+    {t:'準但不穩',s:'低信度 · 高效度（散在靶心周圍）',pts:[[40,38],[55,52],[44,58],[58,40],[48,48]],ring:false},
+    {t:'又準又穩',s:'高信度 · 高效度 ★ 目標',pts:[[48,48],[52,50],[46,52],[50,46],[49,51]],ring:true}
+  ];
+  const box=document.getElementById('targets');
+  defs.forEach(d=>{
+    let circ=`<circle cx="50" cy="50" r="42" fill="#F3F0E9" stroke="#D8D2C5"/><circle cx="50" cy="50" r="28" fill="#fff" stroke="#D8D2C5"/><circle cx="50" cy="50" r="14" fill="#E6F4EE" stroke="#9ED1BE"/><circle cx="50" cy="50" r="4" fill="#2F8E72"/>`;
+    let dots=d.pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.4" fill="#C0492B" opacity=".88"/>`).join('');
+    const glow=d.ring?'filter="url(#g)"':'';
+    box.insertAdjacentHTML('beforeend',
+      `<figure><svg viewBox="0 0 100 100" width="100%" ${glow}>${circ}${dots}</svg>
+       <figcaption>${d.t}<br><span class="sub">${d.s}</span></figcaption></figure>`);
+  });
+})();
+
+/* ---------- quiz ---------- */
+const QQ=[
+ {q:'EFA（探索性因素分析）主要在做什麼？',o:['用資料證明我已經做完所有驗證','讓資料自己顯示題目會聚成幾群','計算每個人的問卷總分','刪掉所有反向題'],a:1,
+  e:'EFA 不預設答案，讓受試者的回答模式決定 15 題實際上會聚成幾群，藉此檢查三構面設計是否有資料支持。'},
+ {q:'EFA 與 CFA 最關鍵的差別是？',o:['EFA 找結構、CFA 驗證結構','兩者完全相同','CFA 不需要資料','EFA 只能用在英文量表'],a:0,
+  e:'EFA 是「探索、找結構」，CFA 是「用另一組樣本確認這個結構成立」。一前一後銜接。'},
+ {q:'KMO 值只有 0.52，代表？',o:['資料非常適合做因素分析','題目之間相關太低，不適合做因素分析','信度很高','可以直接發表'],a:1,
+  e:'KMO < .60 表示題目間共同性不足，不適合做因素分析（理想 >.70）。'},
+ {q:'為什麼要把 n≥500 切成兩組各 250？',o:['因為電腦跑不動','為了節省時間','避免用同一批資料「先找答案又自證」造成偏誤','讓樣本看起來比較多'],a:2,
+  e:'同一批資料既探索又驗證會高估表現（double-dipping）。所以一組做 EFA、另一組做 CFA。'},
+ {q:'EAQUAL 採用「斜交轉軸」的理由是？',o:['因為比較好看','因為 SC、CA、EC 理論上可能彼此相關','因為斜交比較簡單','因為論文規定一定要用'],a:1,
+  e:'斜交轉軸允許因素相關，較貼近 SC/CA/EC 這類可能互相關聯的管理構念；正交則假設因素互相獨立。'},
+ {q:'某題在 SC 因素負荷 .46、在 CA 也負荷 .49，這代表？',o:['這題非常好，兩個構面都能測','歸屬不清的「交叉負荷」，應修改或刪除','信度爆表','它屬於 EC'],a:1,
+  e:'兩邊都偏高又都沒過 .60，代表這題「兩邊都沾」、歸屬不清，是題項純化要處理的對象。'}
+];
+const quizBox=document.getElementById('quizBox');
+let answered=0, correct=0;
+QQ.forEach((item,qi)=>{
+  const div=document.createElement('div'); div.className='q';
+  let html=`<div class="qt">${qi+1}. ${item.q}</div>`;
+  item.o.forEach((op,oi)=>html+=`<button class="opt" data-q="${qi}" data-o="${oi}">${op}</button>`);
+  html+=`<div class="fb" id="fb${qi}"></div>`;
+  div.innerHTML=html; quizBox.appendChild(div);
+});
+quizBox.addEventListener('click',e=>{
+  const b=e.target.closest('.opt'); if(!b)return;
+  const qi=+b.dataset.q, oi=+b.dataset.o;
+  const wrap=b.parentElement;
+  if(wrap.dataset.done)return;
+  wrap.dataset.done='1'; answered++;
+  const correctIdx=QQ[qi].a;
+  wrap.querySelectorAll('.opt').forEach(o=>{
+    const k=+o.dataset.o;
+    if(k===correctIdx)o.classList.add('correct');
+    else if(k===oi)o.classList.add('wrong');
+    o.style.cursor='default';
+  });
+  if(oi===correctIdx)correct++;
+  const fb=document.getElementById('fb'+qi);
+  fb.classList.add('show');
+  fb.innerHTML=(oi===correctIdx?'✔ 答對了。 ':'✘ 正解是綠色那項。 ')+QQ[qi].e;
+  if(answered===QQ.length){
+    const sc=document.getElementById('score');
+    sc.textContent=`你答對了 ${correct} / ${QQ.length} 題`+(correct===QQ.length?'　🎯 完全掌握！上台穩了。':correct>=4?'　👍 觀念已經夠用，被問不慌。':'　再回上面看一次流程就會更穩。');
+    sc.scrollIntoView({behavior:'smooth',block:'center'});
+  }
+});
+</script>
+</body>
+</html>
